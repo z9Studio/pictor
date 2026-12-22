@@ -167,7 +167,7 @@ fn render_notice(notice: &Notice, cx: &mut Context<'_, Studio>) -> impl IntoElem
 }
 
 fn with_actions(el: Div, cx: &mut Context<'_, Studio>) -> Div {
-    el.on_action(cx.listener(|_, _: &Open, window, cx| Self::open(window, cx)))
+    el.on_action(cx.listener(|_, _: &Open, window, cx| Studio::open(window, cx)))
         .on_action(cx.listener(|this, _: &Paste, window, cx| this.paste(window, cx)))
         .on_action(cx.listener(|this, _: &ShowExport, _, cx| {
             if this.current().is_some() {

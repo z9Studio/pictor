@@ -15,6 +15,13 @@ jobs:
   linux:
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    strategy:
+      fail-fast: false # one run reports every problem
+      matrix:
+        include:
+          - run: cargo clippy --workspace --all-targets --keep-going -- -D warnings
+          - run: cargo test --workspace --no-fail-fast
+            cache: test
     steps:
       - uses: actions/checkout@v4
       - name: Install system dependencies
@@ -32,5 +39,12 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           cache-on-failure: true
-      - run: cargo clippy --workspace --all-targets --keep-going -- -D warnings
-      - run: cargo test --workspace
+          key: ${{ matrix.cache }}
+      - run: ${{ matrix.run }}
+
+  deny:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: EmbarkStudios/cargo-deny-action@v2
