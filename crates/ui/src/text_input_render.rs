@@ -67,13 +67,7 @@ fn render_text_body(input: &TextInput, focused: bool, colors: ThemeColors) -> Di
 
     if input.value.is_empty() {
         if focused {
-            box_el = box_el.child(
-                div()
-                    .w(px(1.5))
-                    .h(CARET)
-                    .mr(px(1.0))
-                    .bg(colors.accent),
-            );
+            box_el = box_el.child(div().w(px(1.5)).h(CARET).mr(px(1.0)).bg(colors.accent));
         }
         return box_el.child(input.placeholder.clone());
     }

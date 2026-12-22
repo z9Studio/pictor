@@ -5,8 +5,8 @@ use app_core::Goal;
 use gpui::prelude::FluentBuilder as _;
 use gpui::{
     Bounds, Canvas, Context, Div, Hsla, InteractiveElement as _, MouseButton, MouseDownEvent,
-    MouseMoveEvent, MouseUpEvent, ParentElement as _, Pixels, Styled as _, Window, canvas, div,
-    px, relative,
+    MouseMoveEvent, MouseUpEvent, ParentElement as _, Pixels, Styled as _, Window, canvas, div, px,
+    relative,
 };
 use rust_i18n::t;
 
