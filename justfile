@@ -37,6 +37,6 @@ profile:
 dist:
     cargo build --profile dist -p pictor
 
-# Package Pictor.app and a .dmg into dist/ (macOS)
+# Package Pictor.app and a .dmg into dist/ (macOS, requires cargo-about)
 bundle:
     bash scripts/bundle-macos.sh

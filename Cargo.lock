@@ -70,7 +70,7 @@ checksum = "2cb931c189b85683d69a5cfad41d4d418671e1ac413dd209f3f2fc31e3cfd902"
 
 [[package]]
 name = "app-core"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "primitive",
  "serde",
@@ -79,7 +79,7 @@ dependencies = [
 
 [[package]]
 name = "app-infra"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "anyhow",
  "app-core",
@@ -98,7 +98,7 @@ dependencies = [
 
 [[package]]
 name = "app-ui"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "anyhow",
  "app-core",
@@ -3903,7 +3903,7 @@ checksum = "5be167a7af36ee22fe3115051bc51f6e6c7054c9348e28deb4f49bd6f705a315"
 
 [[package]]
 name = "pictor"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "anyhow",
  "app-core",
@@ -4064,6 +4064,7 @@ dependencies = [
 [[package]]
 name = "primitive"
 version = "0.1.0"
+source = "git+https://github.com/z9Studio/primitive.git#0d3dd8accac14cc6dbc0c5817471952b94f1ae52"
 dependencies = [
  "anyhow",
  "image",

@@ -39,7 +39,7 @@ just lint
 just bundle   # dist/Pictor.app and a .dmg
 ```
 
-The engine is a copy of [z9Studio/primitive](https://github.com/z9Studio/primitive) in `vendor/primitive`.
+`just bundle` needs [cargo-about](https://github.com/EmbarkStudios/cargo-about), which collects the licenses of the libraries for the app. The engine is [z9Studio/primitive](https://github.com/z9Studio/primitive).
 
 Pushing a tag such as `v0.1.0` tests, packages and publishes a release; [CHANGELOG.md](CHANGELOG.md) says how to prepare one.
 
@@ -62,4 +62,4 @@ The idea and the algorithm come from [fogleman/primitive](https://github.com/fog
 
 ## License
 
-Dual-licensed under MIT or Apache-2.0.
+Dual-licensed under [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE). The app carries the licenses of the libraries it uses in `Pictor.app/Contents/Resources/THIRD-PARTY-LICENSES.html`.

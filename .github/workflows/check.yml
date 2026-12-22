@@ -1,6 +1,6 @@
 name: Check
 
-# Manual lint and tests on Linux, where minutes cost a tenth of macOS ones: `gh workflow run check.yml`.
+# Manual checks before a release: `gh workflow run check.yml`.
 # Code that is only for macOS is first compiled by release.yml.
 on: workflow_dispatch
 
@@ -48,3 +48,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: EmbarkStudios/cargo-deny-action@v2
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-about@0.9.3
+      - run: cargo about generate --workspace --fail --locked -c .github/licenses/about.toml .github/licenses/about.hbs -o /dev/null

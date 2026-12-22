@@ -21,4 +21,4 @@
 - One picture is painted at a time, since each uses all cores. The one the user acts on goes first; the others wait.
 - Lowering the number of shapes hides the last ones instead of deleting them.
 - Changing style or opacity redraws at once. The old version is kept for undo until the app quits.
-- `primitive` is copied into `vendor/`, because CI cannot read the private repository and deploy keys are off in the organization.
+- `primitive` is a git dependency.

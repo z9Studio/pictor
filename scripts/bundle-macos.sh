@@ -77,6 +77,10 @@ cp "$BIN_PATH" "${APP_BUNDLE}/Contents/MacOS/pictor"
 chmod +x "${APP_BUNDLE}/Contents/MacOS/pictor"
 cp "${ROOT_DIR}/assets/macos/Pictor.icns" "${APP_BUNDLE}/Contents/Resources/Pictor.icns"
 cp "${ROOT_DIR}/assets/macos/Info.plist" "${APP_BUNDLE}/Contents/Info.plist"
+cp "${ROOT_DIR}/LICENSE-MIT" "${ROOT_DIR}/LICENSE-APACHE" "${APP_BUNDLE}/Contents/Resources/"
+cargo about generate --workspace --fail --locked --manifest-path "${ROOT_DIR}/Cargo.toml" \
+    -c "${ROOT_DIR}/.github/licenses/about.toml" "${ROOT_DIR}/.github/licenses/about.hbs" \
+    -o "${APP_BUNDLE}/Contents/Resources/THIRD-PARTY-LICENSES.html"
 printf 'APPL????' > "${APP_BUNDLE}/Contents/PkgInfo"
 
 /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString ${VERSION}" "${APP_BUNDLE}/Contents/Info.plist"
