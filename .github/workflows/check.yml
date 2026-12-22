@@ -28,7 +28,7 @@ jobs:
       - run: cargo fmt --all -- --check
       - run: cargo metadata --locked --format-version 1 > /dev/null # is Cargo.lock up to date?
       # xattr 0.2.3, which GPUI needs, does not compile with newer versions on Linux.
-      - run: cargo update -p libc --precise 0.2.189
+      - run: cargo update -p mio --precise 1.2.4 && cargo update -p libc --precise 0.2.189
       - uses: Swatinem/rust-cache@v2
         with:
           cache-on-failure: true
