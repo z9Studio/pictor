@@ -8,7 +8,6 @@ license.workspace = true
 workspace = true
 
 [dependencies]
-jiff.workspace = true
-nucleo-matcher.workspace = true
+primitive.workspace = true
 serde.workspace = true
 thiserror.workspace = true

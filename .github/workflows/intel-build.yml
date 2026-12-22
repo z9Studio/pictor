@@ -1,0 +1,31 @@
+name: Intel build
+
+# Manual x86_64 build: `gh workflow run intel-build.yml`, then download the artifact. Not a release.
+on: workflow_dispatch
+
+permissions:
+  contents: read
+
+env: # same as release.yml
+  MACOSX_DEPLOYMENT_TARGET: "13.0"
+  CARGO_TERM_COLOR: always
+
+jobs:
+  build:
+    runs-on: macos-15-intel
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: webfactory/ssh-agent@v0.10.0
+        with:
+          ssh-private-key: ${{ secrets.PRIMITIVE_DEPLOY_KEY }}
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: macos-intel-dist
+      - run: bash scripts/bundle-macos.sh --out-dir release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Pictor-macos-intel
+          path: release/*.dmg
+          if-no-files-found: error

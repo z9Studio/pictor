@@ -1,40 +1,64 @@
-# Rust + GPUI Desktop Boilerplate
+<p align="center"><img src="assets/macos/icon.svg" width="160" alt="Pictor icon"></p>
 
-A production-ready **Rust + GPUI** desktop application template designed for maximum runtime speed (120 FPS GPU rendering), minimal binary footprint, fast incremental builds, and clean multi-crate architecture.
+# Pictor
 
-## Highlights
+Turn photos into art made of simple shapes.
 
-- **Pure GPU-Accelerated UI (`gpui`):** Native Metal (macOS), Vulkan/Wayland/X11 (Linux), and DirectX (Windows) rendering with zero component-kit bloat—custom light/dark theme tokens, `TextInput`, `uniform_list` virtualization, command palette (`Cmd/Ctrl+K`), and toast notifications.
-- **High-Performance Runtime:** `mimalloc` global allocator, `parking_lot` mutexes, `nucleo-matcher` fuzzy search, `jiff` timestamps, and OS system tray (`tray-icon`).
-- **Clean 4-Crate Workspace:**
-  - `crates/core` (`app-core`): Pure domain models, validation, config types, fuzzy search, timestamp formatting, and `thiserror` errors (zero GPUI dependency for instant unit tests).
-  - `crates/infra` (`app-infra`): Atomic TOML config persistence (`dirs`), SQLite (`rusqlite` bundled) with `PRAGMA user_version` migrations, rotating file logs (`tracing`), and a Tokio background runtime (`spawn_blocking` + `async-channel`).
-  - `crates/ui` (`app-ui`): Pure GPUI theme system, UI primitives, `rust-i18n` localization, `rust-embed` asset loading, and views.
-  - `crates/app` (`rust-boilerplate`): Binary entrypoint, `mimalloc` global allocator, OS system tray, panic/crash hook, and window lifecycle.
-- **Tuned Cargo Profiles:** Dependencies compile with `opt-level = 2` in `dev` for smooth 120 FPS scrolling while keeping workspace crates at `opt-level = 0` for fast incremental rebuilds. Includes `release` (`lto = "thin"`) and `dist` (`lto = "fat"`, `codegen-units = 1`, `strip = "symbols"`).
-- **Strict Quality Gates:** `unsafe_code = "deny"`, `clippy::pedantic`, `unwrap_used = "deny"`, `cargo-deny` (`deny.toml`), `justfile` recipes, and cross-platform GitHub Actions CI/CD.
+Drop a photo on the window and watch it appear again out of triangles, circles or curves, one shape at a time. Pictor is a desktop app for macOS, written in Rust with [GPUI](https://www.gpui.rs) on top of the [primitive](https://github.com/z9Studio/primitive) engine.
 
-## Quickstart
+## What it does
+
+- **Nine styles.** Triangles, rectangles, circles, ellipses, four-sided shapes, curves, or a mix. Pick another one and the picture is painted again; undo brings the old one back.
+- **From 10 to 3000 shapes.** Drag the slider down to see fewer shapes, or up to paint more.
+- **A library that saves itself.** Stop halfway, quit, and continue another day.
+- **Export** to SVG that stays sharp at any size, PNG, JPG, or a GIF of the picture being painted.
+- **Opens** PNG, JPG, GIF, WebP and BMP, and on macOS also HEIC and whatever else the system can read.
+- Light and dark, English and Vietnamese. Your photos never leave your computer.
+
+## Shortcuts
+
+| Key | Action |
+| --- | --- |
+| <kbd>⌘O</kbd> / <kbd>⌘V</kbd> | Open or paste a photo |
+| <kbd>Space</kbd> | Stop or continue painting |
+| <kbd>1</kbd> … <kbd>9</kbd> | Choose a style |
+| <kbd>←</kbd> <kbd>→</kbd> | Fewer or more shapes |
+| <kbd>↑</kbd> <kbd>↓</kbd> | Previous or next picture |
+| <kbd>⌘R</kbd> / <kbd>⌘Z</kbd> | Redraw, undo |
+| <kbd>⌘E</kbd> | Export |
+| <kbd>⇧⌘S</kbd> <kbd>⇧⌘P</kbd> <kbd>⇧⌘J</kbd> <kbd>⇧⌘G</kbd> | Export as SVG, PNG, JPG, GIF |
+| <kbd>Enter</kbd> / <kbd>⌘⌫</kbd> | Rename, delete |
+| <kbd>⌘,</kbd> | Settings |
+
+## Building
 
 ```bash
-# Run the desktop app in dev mode
-just dev
-
-# Or with cargo directly
-cargo run -p rust-boilerplate
+just dev      # run it
+just test
+just lint
+just bundle   # dist/Pictor.app and a .dmg
 ```
 
-### Common Commands (`justfile`)
+The `primitive` repository is private for now, so building needs an SSH key that can read it.
 
-- `just check` — Type-check all workspace crates
-- `just test` — Run all unit tests
-- `just lint` — Verify `rustfmt` and strict `clippy -D warnings`
-- `just deny` — Audit licenses and advisories (`cargo-deny`)
-- `just dist` — Build size-optimized distribution binary
+Pushing a tag such as `v0.1.0` tests, packages and publishes a release; [CHANGELOG.md](CHANGELOG.md) says how to prepare one.
 
-## Using as a Template
+The app is not signed with an Apple Developer ID. The first time you open a downloaded copy, macOS asks you to allow it in System Settings → Privacy & Security.
 
-Click **Use this template** on GitHub, clone your new repository, and update `APP_ID` in `crates/app/src/main.rs` and package metadata in `Cargo.toml`.
+## How it is put together
+
+| Crate | What is in it |
+| --- | --- |
+| `crates/core` | Pictures, styles, settings. No I/O and no GPUI |
+| `crates/infra` | The library on disk, the painter, settings file, logs |
+| `crates/ui` | Everything on screen |
+| `crates/app` | Entry point and window |
+
+Each picture is a folder with `source.png`, a small copy of the photo, and `picture.json`, the list of shapes. Reopening, continuing and exporting all put those shapes back on the canvas. On macOS the library is in `~/Library/Application Support/Pictor/library`.
+
+## Credits
+
+The idea and the algorithm come from [fogleman/primitive](https://github.com/fogleman/primitive) by Michael Fogleman (MIT).
 
 ## License
 

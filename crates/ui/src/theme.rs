@@ -5,14 +5,16 @@ use gpui::{App, Global, Hsla, WindowAppearance, rgb};
 #[derive(Debug, Clone, Copy)]
 pub struct ThemeColors {
     pub background: Hsla,
+    pub sidebar: Hsla,
+    /// Popovers and other things that float above the background.
     pub surface: Hsla,
-    pub surface_hover: Hsla,
+    pub hover: Hsla,
+    pub selected: Hsla,
     pub border: Hsla,
     pub foreground: Hsla,
     pub muted_foreground: Hsla,
     pub accent: Hsla,
     pub accent_foreground: Hsla,
-    pub danger: Hsla,
 }
 
 impl ThemeColors {
@@ -20,15 +22,16 @@ impl ThemeColors {
     #[must_use]
     pub fn light() -> Self {
         Self {
-            background: rgb(0x00FA_FAFA).into(),
+            background: rgb(0x00FF_FFFF).into(),
+            sidebar: rgb(0x00F6_F7F9).into(),
             surface: rgb(0x00FF_FFFF).into(),
-            surface_hover: rgb(0x00F4_F4F5).into(),
-            border: rgb(0x00E4_E4E7).into(),
-            foreground: rgb(0x0018_181B).into(),
-            muted_foreground: rgb(0x0071_717A).into(),
-            accent: rgb(0x0025_63EB).into(),
+            hover: rgb(0x00ED_EFF2).into(),
+            selected: rgb(0x00E1_E5EA).into(),
+            border: rgb(0x00E3_E6EA).into(),
+            foreground: rgb(0x0024_272C).into(),
+            muted_foreground: rgb(0x006A_7079).into(),
+            accent: rgb(0x001A_6FE8).into(),
             accent_foreground: rgb(0x00FF_FFFF).into(),
-            danger: rgb(0x00DC_2626).into(),
         }
     }
 
@@ -36,15 +39,16 @@ impl ThemeColors {
     #[must_use]
     pub fn dark() -> Self {
         Self {
-            background: rgb(0x0009_090B).into(),
-            surface: rgb(0x0018_181B).into(),
-            surface_hover: rgb(0x0027_272A).into(),
-            border: rgb(0x0027_272A).into(),
-            foreground: rgb(0x00FA_FAFA).into(),
-            muted_foreground: rgb(0x00A1_A1AA).into(),
-            accent: rgb(0x003B_82F6).into(),
+            background: rgb(0x0022_2529).into(),
+            sidebar: rgb(0x001B_1D21).into(),
+            surface: rgb(0x002C_3036).into(),
+            hover: rgb(0x002A_2D33).into(),
+            selected: rgb(0x0036_3B43).into(),
+            border: rgb(0x0039_3E46).into(),
+            foreground: rgb(0x00EC_EEF0).into(),
+            muted_foreground: rgb(0x009C_A2AB).into(),
+            accent: rgb(0x003D_8BFF).into(),
             accent_foreground: rgb(0x00FF_FFFF).into(),
-            danger: rgb(0x00EF_4444).into(),
         }
     }
 }
@@ -75,13 +79,4 @@ pub fn apply_theme(pref: ThemePreference, cx: &mut App) {
         },
     };
     cx.set_global(AppTheme { colors });
-}
-
-/// Cycles between Light and Dark theme preferences.
-#[must_use]
-pub fn next_theme_preference(current: ThemePreference) -> ThemePreference {
-    match current {
-        ThemePreference::Light => ThemePreference::Dark,
-        ThemePreference::Dark | ThemePreference::System => ThemePreference::Light,
-    }
 }

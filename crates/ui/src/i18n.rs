@@ -1,3 +1,9 @@
+use gpui::SharedString;
+use rust_i18n::t;
+
+/// The languages on offer, with their own names.
+pub const LANGUAGES: [(&str, &str); 2] = [("en", "English"), ("vi", "Tiếng Việt")];
+
 /// Sets the active application locale.
 pub fn init_i18n(locale: &str) {
     let normalized = if locale.trim().is_empty() {
@@ -8,31 +14,42 @@ pub fn init_i18n(locale: &str) {
     rust_i18n::set_locale(normalized);
 }
 
+/// Translates a text without variables.
+pub(crate) fn tr(key: &str) -> SharedString {
+    t!(key).into_owned().into()
+}
+
 #[cfg(test)]
 mod tests {
-    use rust_i18n::t;
+    use std::collections::BTreeSet;
 
-    use super::init_i18n;
+    use super::LANGUAGES;
+
+    fn keys(yaml: &str) -> BTreeSet<String> {
+        let mut section = "";
+        yaml.lines()
+            .filter_map(|line| {
+                let (key, _) = line.split_once(':')?;
+                if line.starts_with(' ') {
+                    return Some(format!("{section}.{}", key.trim()));
+                }
+                section = key;
+                None
+            })
+            .collect()
+    }
 
     #[test]
-    fn test_default_locale_translations_load() {
-        init_i18n("");
-        assert_eq!(rust_i18n::available_locales!(), vec!["en"]);
-        assert_eq!(t!("app.title"), "Rust GPUI Boilerplate");
-        assert_eq!(
-            t!("app.subtitle"),
-            "Fast, lightweight, native desktop workspace"
-        );
-        assert_eq!(t!("sidebar.notes"), "Notes");
-        assert_eq!(t!("sidebar.settings"), "Settings");
-        assert_eq!(t!("notes.add"), "Add Note");
-        assert_eq!(t!("notes.empty_error"), "Note title cannot be empty");
-        assert_eq!(t!("theme.system"), "System");
-        assert_eq!(t!("command.open_palette"), "Command Palette (Cmd+K)");
-        assert_eq!(t!("settings.title"), "Preferences");
-
-        init_i18n("fr");
-        assert_eq!(t!("app.title"), "Rust GPUI Boilerplate");
-        init_i18n("en");
+    fn languages_translate_the_same_texts() {
+        let offered: Vec<_> = LANGUAGES.iter().map(|(code, _)| *code).collect();
+        let mut found = rust_i18n::available_locales!();
+        found.sort_unstable();
+        assert_eq!(found, offered);
+        let en = keys(include_str!("../../../assets/locales/en.yml"));
+        assert!(en.contains("action.stop"));
+        assert_eq!(en, keys(include_str!("../../../assets/locales/vi.yml")));
+        for style in app_core::Style::ALL {
+            assert!(en.contains(&format!("style.{}", style.key())));
+        }
     }
 }

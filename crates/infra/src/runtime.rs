@@ -3,7 +3,7 @@ use std::sync::Arc;
 
 use tokio::runtime::Runtime;
 
-/// Shared multi-threaded Tokio runtime for background I/O and database work.
+/// Shared multi-threaded Tokio runtime for background I/O.
 #[derive(Debug, Clone)]
 pub struct AsyncRuntime {
     runtime: Arc<Runtime>,

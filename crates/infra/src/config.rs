@@ -1,10 +1,9 @@
 use std::fs;
 use std::path::PathBuf;
-use std::sync::atomic::{AtomicU64, Ordering};
 
 use app_core::{AppConfig, CoreError};
 
-static TEMP_SEQ: AtomicU64 = AtomicU64::new(0);
+use crate::files::write_atomic;
 
 /// Manages reading and writing [`AppConfig`] as TOML on disk.
 #[derive(Debug, Clone)]
@@ -51,21 +50,8 @@ impl ConfigStore {
         let encoded = toml::to_string_pretty(cfg)
             .map_err(|err| CoreError::Config(format!("failed to serialize config: {err}")))?;
 
-        let file_name = self
-            .path
-            .file_name()
-            .and_then(|n| n.to_str())
-            .unwrap_or("config.toml");
-        let seq = TEMP_SEQ.fetch_add(1, Ordering::Relaxed);
-        let pid = std::process::id();
-        let tmp_path = self
-            .path
-            .with_file_name(format!(".{file_name}.{pid}.{seq}.tmp"));
-
-        fs::write(&tmp_path, encoded)
-            .map_err(|err| CoreError::Config(format!("failed to write temp config: {err}")))?;
-        fs::rename(&tmp_path, &self.path)
-            .map_err(|err| CoreError::Config(format!("failed to replace config: {err}")))?;
+        write_atomic(&self.path, encoded.as_bytes())
+            .map_err(|err| CoreError::Config(format!("failed to write config: {err}")))?;
         Ok(())
     }
 }

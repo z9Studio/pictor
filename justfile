@@ -2,7 +2,7 @@ set shell := ["bash", "-euo", "pipefail", "-c"]
 
 # Run the desktop application in dev mode
 dev:
-    cargo run -p rust-boilerplate
+    cargo run -p pictor
 
 # Type-check all workspace crates
 check:
@@ -23,7 +23,7 @@ fmt:
 
 # Check licenses and security advisories (requires cargo-deny)
 deny:
-    cargo deny check
+    cargo deny --all-features check
 
 # Check documentation links and warnings
 doc:
@@ -31,8 +31,12 @@ doc:
 
 # Build release binary with line-table debug symbols for flamegraphs/samply
 profile:
-    cargo build --profile profiling -p rust-boilerplate
+    cargo build --profile profiling -p pictor
 
 # Build optimized distribution binary
 dist:
-    cargo build --profile dist -p rust-boilerplate
+    cargo build --profile dist -p pictor
+
+# Package Pictor.app and a .dmg into dist/ (macOS)
+bundle:
+    bash scripts/bundle-macos.sh

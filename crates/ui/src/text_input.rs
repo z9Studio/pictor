@@ -1,9 +1,9 @@
-use gpui::{
-    Context, EventEmitter, FocusHandle, Focusable, InteractiveElement as _, IntoElement,
-    KeyDownEvent, ParentElement as _, Render, SharedString, Styled as _, Window, div, px,
-};
+use std::ops::Range;
 
-use crate::theme::theme;
+use gpui::{
+    ClipboardItem, Context, EventEmitter, FocusHandle, Focusable, KeyDownEvent, SharedString,
+    Window,
+};
 
 /// Events emitted by [`TextInput`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -12,11 +12,13 @@ pub enum TextInputEvent {
     Submit,
 }
 
-/// Lightweight pure-GPUI single-line text input.
+/// Native pure-GPUI single-line text input with cursor navigation, selection, clipboard, and macOS IME.
 pub struct TextInput {
-    value: String,
-    placeholder: SharedString,
-    focus_handle: FocusHandle,
+    pub(crate) value: String,
+    pub(crate) selected_range: Range<usize>,
+    pub(crate) marked_range: Option<Range<usize>>,
+    pub(crate) placeholder: SharedString,
+    pub(crate) focus_handle: FocusHandle,
 }
 
 impl TextInput {
@@ -24,6 +26,8 @@ impl TextInput {
     pub fn new(placeholder: impl Into<SharedString>, cx: &mut Context<'_, Self>) -> Self {
         Self {
             value: String::new(),
+            selected_range: 0..0,
+            marked_range: None,
             placeholder: placeholder.into(),
             focus_handle: cx.focus_handle(),
         }
@@ -35,49 +39,153 @@ impl TextInput {
         &self.value
     }
 
-    /// Replaces the current text value and notifies listeners.
+    /// Replaces the current text value, resets cursor to the end, and notifies listeners.
     pub fn set_value(&mut self, next: impl Into<String>, cx: &mut Context<'_, Self>) {
         self.value = next.into();
+        let end = self.value.len();
+        self.selected_range = end..end;
+        self.marked_range = None;
         cx.emit(TextInputEvent::Change);
         cx.notify();
     }
 
-    fn handle_key_down(
+    /// Selects the entire contents (e.g. when opening the Rename prompt).
+    pub fn select_all(&mut self, cx: &mut Context<'_, Self>) {
+        self.selected_range = 0..self.value.len();
+        cx.notify();
+    }
+
+    pub(crate) fn prev_boundary(&self, offset: usize) -> usize {
+        self.value[..offset.min(self.value.len())]
+            .char_indices()
+            .next_back()
+            .map_or(0, |(idx, _)| idx)
+    }
+
+    pub(crate) fn next_boundary(&self, offset: usize) -> usize {
+        let clamped = offset.min(self.value.len());
+        self.value[clamped..]
+            .chars()
+            .next()
+            .map_or(self.value.len(), |ch| clamped + ch.len_utf8())
+    }
+
+    pub(crate) fn replace_byte_range(
+        &mut self,
+        range: Range<usize>,
+        new_text: &str,
+        cx: &mut Context<'_, Self>,
+    ) {
+        let start = range.start.min(self.value.len());
+        let end = range.end.min(self.value.len()).max(start);
+        self.value.replace_range(start..end, new_text);
+        let next = start + new_text.len();
+        self.selected_range = next..next;
+        self.marked_range = None;
+        cx.emit(TextInputEvent::Change);
+        cx.notify();
+    }
+
+    pub(crate) fn handle_key_down(
         &mut self,
         event: &KeyDownEvent,
         _: &mut Window,
         cx: &mut Context<'_, Self>,
     ) {
         let key = event.keystroke.key.as_str();
-        let cmd_or_ctrl = event.keystroke.modifiers.platform || event.keystroke.modifiers.control;
+        let cmd = event.keystroke.modifiers.platform || event.keystroke.modifiers.control;
 
-        if key == "enter" {
-            cx.emit(TextInputEvent::Submit);
-            return;
-        }
-        if key == "backspace" {
-            if cmd_or_ctrl {
-                self.value.clear();
-            } else {
-                self.value.pop();
+        match (cmd, key) {
+            (false, "enter") => {
+                cx.emit(TextInputEvent::Submit);
+                cx.stop_propagation();
             }
-            cx.emit(TextInputEvent::Change);
-            cx.notify();
-            return;
-        }
-        if key == "escape" && !self.value.is_empty() {
-            self.value.clear();
-            cx.emit(TextInputEvent::Change);
-            cx.notify();
-            return;
-        }
-        if !cmd_or_ctrl
-            && !event.keystroke.modifiers.alt
-            && let Some(ch) = &event.keystroke.key_char
-        {
-            self.value.push_str(ch);
-            cx.emit(TextInputEvent::Change);
-            cx.notify();
+            (true, "a") => {
+                self.select_all(cx);
+                cx.stop_propagation();
+            }
+            (true, "c") => {
+                let slice = if self.selected_range.is_empty() {
+                    &self.value
+                } else {
+                    &self.value[self.selected_range.clone()]
+                };
+                cx.write_to_clipboard(ClipboardItem::new_string(slice.to_owned()));
+                cx.stop_propagation();
+            }
+            (true, "x") => {
+                let range = if self.selected_range.is_empty() {
+                    0..self.value.len()
+                } else {
+                    self.selected_range.clone()
+                };
+                cx.write_to_clipboard(ClipboardItem::new_string(
+                    self.value[range.clone()].to_owned(),
+                ));
+                self.replace_byte_range(range, "", cx);
+                cx.stop_propagation();
+            }
+            (true, "v") => {
+                if let Some(text) = cx.read_from_clipboard().and_then(|item| item.text()) {
+                    let single = text.replace(['\r', '\n'], " ");
+                    self.replace_byte_range(self.selected_range.clone(), &single, cx);
+                }
+                cx.stop_propagation();
+            }
+            (true, "backspace") => {
+                self.replace_byte_range(0..self.selected_range.end, "", cx);
+                cx.stop_propagation();
+            }
+            (false, "backspace") => {
+                let range = if self.selected_range.is_empty() {
+                    self.prev_boundary(self.selected_range.start)..self.selected_range.start
+                } else {
+                    self.selected_range.clone()
+                };
+                self.replace_byte_range(range, "", cx);
+                cx.stop_propagation();
+            }
+            (false, "delete") => {
+                let range = if self.selected_range.is_empty() {
+                    self.selected_range.start..self.next_boundary(self.selected_range.start)
+                } else {
+                    self.selected_range.clone()
+                };
+                self.replace_byte_range(range, "", cx);
+                cx.stop_propagation();
+            }
+            (false, "left") => {
+                let next = if self.selected_range.is_empty() {
+                    self.prev_boundary(self.selected_range.start)
+                } else {
+                    self.selected_range.start
+                };
+                self.selected_range = next..next;
+                cx.notify();
+                cx.stop_propagation();
+            }
+            (false, "right") => {
+                let next = if self.selected_range.is_empty() {
+                    self.next_boundary(self.selected_range.end)
+                } else {
+                    self.selected_range.end
+                };
+                self.selected_range = next..next;
+                cx.notify();
+                cx.stop_propagation();
+            }
+            (true, "left") | (false, "home") => {
+                self.selected_range = 0..0;
+                cx.notify();
+                cx.stop_propagation();
+            }
+            (true, "right") | (false, "end") => {
+                let end = self.value.len();
+                self.selected_range = end..end;
+                cx.notify();
+                cx.stop_propagation();
+            }
+            _ => {}
         }
     }
 }
@@ -87,46 +195,5 @@ impl EventEmitter<TextInputEvent> for TextInput {}
 impl Focusable for TextInput {
     fn focus_handle(&self, _: &gpui::App) -> FocusHandle {
         self.focus_handle.clone()
-    }
-}
-
-impl Render for TextInput {
-    fn render(&mut self, window: &mut Window, cx: &mut Context<'_, Self>) -> impl IntoElement {
-        let colors = theme(cx);
-        let focused = self.focus_handle.is_focused(window);
-        let border_color = if focused {
-            colors.accent
-        } else {
-            colors.border
-        };
-        let is_empty = self.value.is_empty();
-        let display_text = if is_empty {
-            self.placeholder.clone()
-        } else if focused {
-            SharedString::from(format!("{}|", self.value))
-        } else {
-            SharedString::from(self.value.clone())
-        };
-        let text_color = if is_empty {
-            colors.muted_foreground
-        } else {
-            colors.foreground
-        };
-
-        div()
-            .track_focus(&self.focus_handle)
-            .w_full()
-            .min_h(px(34.0))
-            .px_3()
-            .py_1p5()
-            .rounded_md()
-            .border_1()
-            .border_color(border_color)
-            .bg(colors.surface)
-            .text_sm()
-            .text_color(text_color)
-            .cursor_text()
-            .on_key_down(cx.listener(Self::handle_key_down))
-            .child(display_text)
     }
 }

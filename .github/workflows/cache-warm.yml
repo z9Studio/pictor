@@ -1,0 +1,39 @@
+name: Cache warm
+
+# Tag runs can only restore caches saved on the default branch, so build the
+# release's dependency cache here on main for release.yml to reuse.
+on:
+  push:
+    branches: [main]
+    paths: [Cargo.lock, "**/Cargo.toml", .github/workflows/cache-warm.yml]
+  schedule:
+    - cron: "0 3 * * 1" # weekly: a new stable rustc changes the cache key
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  macos:
+    # macOS minutes are paid for in a private repository, so there it only runs by hand.
+    if: github.event_name == 'workflow_dispatch' || !github.event.repository.private
+    runs-on: macos-15
+    timeout-minutes: 60
+    env: # keep identical to release.yml: rust-cache hashes CARGO_* into the key
+      MACOSX_DEPLOYMENT_TARGET: "13.0"
+      CARGO_TERM_COLOR: always
+      CARGO_PROFILE_DEV_DEBUG: "0"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: webfactory/ssh-agent@v0.10.0
+        with:
+          ssh-private-key: ${{ secrets.PRIMITIVE_DEPLOY_KEY }}
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        id: cache
+        with:
+          shared-key: macos-dist
+      - if: steps.cache.outputs.cache-hit != 'true' # exact hit: nothing new to save
+        run: |
+          cargo build --profile dist --target aarch64-apple-darwin -p pictor --locked # as in bundle-macos.sh
+          cargo test --workspace --locked --no-run # release.yml runs the tests; cache their dependencies too
