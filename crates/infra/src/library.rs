@@ -183,7 +183,7 @@ mod tests {
             .expect("import");
         let path = dir.path().join(picture.id.to_string()).join("picture.json");
         fs::write(&path, "{").expect("damage");
-        assert!(library.load().expect("load").is_empty());
+        assert_eq!(library.load().expect("load"), []);
         assert!(path.exists());
     }
 
