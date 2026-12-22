@@ -31,7 +31,7 @@ impl Source {
 }
 
 impl Studio {
-    pub(crate) fn open(&mut self, window: &mut Window, cx: &mut Context<'_, Self>) {
+    pub(crate) fn open(window: &mut Window, cx: &mut Context<'_, Self>) {
         let answer = cx.prompt_for_paths(PathPromptOptions {
             files: true,
             directories: false,

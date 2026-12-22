@@ -1,8 +1,8 @@
 use std::sync::Arc;
 
 use gpui::{
-    BoxShadow, Context, Corners, Div, InteractiveElement as _, IntoElement, ParentElement as _,
-    RenderImage, StatefulInteractiveElement as _, Styled as _, canvas, div, hsla, point, px, size,
+    BoxShadow, Context, Corners, Div, IntoElement, ParentElement as _, RenderImage,
+    StatefulInteractiveElement as _, Styled as _, canvas, div, hsla, point, px, size,
 };
 
 use crate::i18n::tr;
@@ -73,7 +73,7 @@ impl Studio {
                         ButtonVariant::Primary,
                         colors,
                     )
-                    .on_click(cx.listener(|this, _, window, cx| this.open(window, cx))),
+                    .on_click(cx.listener(|_, _, window, cx| Studio::open(window, cx))),
                 ),
             )
     }

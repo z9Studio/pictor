@@ -66,7 +66,7 @@ impl Studio {
                     .child(icon("plus", 18.0, colors.accent))
                     .child(tr("library.new"))
                     .tooltip(tip(tr("library.new"), shortcut("O")))
-                    .on_click(cx.listener(|this, _, window, cx| this.open(window, cx))),
+                    .on_click(cx.listener(|_, _, window, cx| Studio::open(window, cx))),
             )
             .child(
                 div()
