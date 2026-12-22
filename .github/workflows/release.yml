@@ -21,11 +21,6 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
-      # Lets cargo read z9Studio/primitive. Remove it, here and in the other workflows, once that
-      # repository is public and Cargo.toml uses its https address.
-      - uses: webfactory/ssh-agent@v0.10.0
-        with:
-          ssh-private-key: ${{ secrets.PRIMITIVE_DEPLOY_KEY }}
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: clippy, rustfmt
@@ -40,14 +35,9 @@ jobs:
   deny:
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    env:
-      CARGO_NET_GIT_FETCH_WITH_CLI: "true" # cargo's own git client ignores key files
     steps:
       - uses: actions/checkout@v4
       - uses: EmbarkStudios/cargo-deny-action@v2
-        with:
-          ssh-key: ${{ secrets.PRIMITIVE_DEPLOY_KEY }}
-          ssh-known-hosts: github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl
 
   build:
     runs-on: macos-15 # Apple Silicon; intel-build.yml makes the other one by hand
@@ -66,9 +56,6 @@ jobs:
           done
           awk '/^## \[/{n++} n==1 && !/^## \[/' CHANGELOG.md > notes.md
 
-      - uses: webfactory/ssh-agent@v0.10.0
-        with:
-          ssh-private-key: ${{ secrets.PRIMITIVE_DEPLOY_KEY }}
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
         with:

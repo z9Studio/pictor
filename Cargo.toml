@@ -6,6 +6,7 @@ members = [
     "crates/ui",
     "crates/app",
 ]
+exclude = ["vendor"]
 
 [workspace.package]
 version = "0.1.0"
@@ -25,8 +26,9 @@ dirs = "6"
 gpui = { version = "0.2.2", default-features = false, features = ["font-kit", "runtime_shaders", "wayland", "x11"] }
 image = { version = "0.25.10", default-features = false, features = ["png"] }
 mimalloc = "0.1"
-# Private for now, so building needs an SSH key with access. Switch to https once it is public.
-primitive = { git = "ssh://git@github.com/z9Studio/primitive.git" }
+# A copy of z9Studio/primitive at 0d3dd8a, because CI cannot read that private repository.
+# shortcut: update it by hand, use the git address once the repository is public.
+primitive = { path = "vendor/primitive" }
 rust-embed = "8"
 rust-i18n = "3"
 serde = { version = "1", features = ["derive"] }

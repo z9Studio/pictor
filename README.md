@@ -39,7 +39,7 @@ just lint
 just bundle   # dist/Pictor.app and a .dmg
 ```
 
-The `primitive` repository is private for now, so building needs an SSH key that can read it.
+The engine is a copy of [z9Studio/primitive](https://github.com/z9Studio/primitive) in `vendor/primitive`.
 
 Pushing a tag such as `v0.1.0` tests, packages and publishes a release; [CHANGELOG.md](CHANGELOG.md) says how to prepare one.
 

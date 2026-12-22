@@ -4064,7 +4064,6 @@ dependencies = [
 [[package]]
 name = "primitive"
 version = "0.1.0"
-source = "git+ssh://git@github.com/z9Studio/primitive.git#0d3dd8accac14cc6dbc0c5817471952b94f1ae52"
 dependencies = [
  "anyhow",
  "image",
